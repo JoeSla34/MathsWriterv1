@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Math Notepad</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #editor {
+      border: 2px solid #ccc;
+      min-height: 300px;
+      padding: 10px;
+      font-size: 20px;
+      line-height: 1.5;
+      width: 95%;
+      margin: 20px auto;
+      white-space: pre-wrap;
+    }
+
+    button {
+      padding: 10px 12px;
+      margin: 5px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .frac {
+      display: inline-block;
+      text-align: center;
+      font-size: 80%;
+      line-height: 1;
+    }
+
+    .frac > span {
+      display: block;
+    }
+
+    .frac .top {
+      border-bottom: 1px solid black;
+    }
+
+    /* SPACERS */
+    .spacer {
+      display: block;
+      height: 0.4em;
+    }
+
+    .spacer-25 {
+      height: 0.4em;
+    }
+
+    .spacer-50 {
+      height: 0.8em;
+    }
+
+    .upshift {
+      display: inline-block;
+      position: relative;
+    }
+
+    .upshift-25 {
+      top: -0.4em;
+    }
+
+    .upshift-50 {
+      top: -0.8em;
+    }
+
+    sup {
+      font-size: 70%;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📝 Math Notepad</h2>
+
+<!-- Button Toolbar -->
+<div>
+  <button onclick="insertFraction()">Fraction</button>
+  <button onclick="insertSuperscript()">x²</button>
+  <button onclick="insertSquareRoot()">√</button>
+  <button onclick="insertLine()">↵ Line</button>
+  <button onclick="insertSpacer('25')">↓ ¼ Line</button>
+  <button onclick="insertSpacer('50')">↓ ½ Line</button>
+  <button onclick="insertSpacerUp('25')">↑ ¼ Line</button>
+  <button onclick="insertSpacerUp('50')">↑ ½ Line</button>
+  <button onclick="copyEditor()">📋 Copy</button>
+  <button onclick="clearEditor()">🗑 Clear</button>
+</div>
+
+<!-- Editable Math Area -->
+<div id="editor" contenteditable="true">
+Type your maths here...
+</div>
+
+<script>
+  function insertHTML(html) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    const frag = document.createDocumentFragment();
+    let node;
+    while ((node = el.firstChild)) {
+      frag.appendChild(node);
+    }
+
+    range.insertNode(frag);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function insertFraction() {
+    insertHTML('<span class="frac"><span class="top">1</span><span class="bottom">2</span></span>');
+  }
+
+  function insertSuperscript() {
+    insertHTML('<sup>2</sup>');
+  }
+
+  function insertSquareRoot() {
+    insertHTML('√');
+  }
+
+  function insertLine() {
+    insertHTML('<br>');
+  }
+
+  function insertSpacer(size) {
+    insertHTML(`<div class="spacer spacer-${size}"></div>`);
+  }
+
+  function insertSpacerUp(size) {
+    insertHTML(`<span class="upshift upshift-${size}">⬛</span>`);
+  }
+
+  function copyEditor() {
+    const editor = document.getElementById("editor");
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand("copy");
+    alert("Copied to clipboard!");
+  }
+
+  function clearEditor() {
+    document.getElementById("editor").innerHTML = "";
+  }
+</script>
+
+</body>
+</html>
